@@ -1,11 +1,8 @@
-
-var LEFT = 1;
-var RIGHT = 2;
-var UP = 3;
-var DOWN = 4;
+import {Point} from './point.js';
+import * as globals from './globals'
 
 
-function Snake(x, y, l) {
+export function Snake(x, y, l) {
 
     this.head = new Point(x, y);
     this.tail = [];
@@ -16,13 +13,13 @@ function Snake(x, y, l) {
 
 
     this.init = function() {
-        var first = new Point(this.head.x, this.head.y);
+        let first = new Point(this.head.x, this.head.y);
         this.tail.push(first);
 
 
-        for (var i = 0; i < this.startlen; i++) {
-            var l = this.tail.length-1;
-            var next = new Point(this.tail[l].x, this.tail[l].y);
+        for (let i = 0; i < this.startlen; i++) {
+            let l = this.tail.length-1;
+            let next = new Point(this.tail[l].x, this.tail[l].y);
             next.x += this.dir.x;
             next.y += this.dir.y;
             this.tail.push(next);
@@ -31,10 +28,10 @@ function Snake(x, y, l) {
         this.dir.y = -1;
 
         this.headimg = new Image();
-        this.headimg.src = '../img/head.png';
+        this.headimg.src = 'game/img/head.png';
 
         this.tailimg = new Image();
-        this.tailimg.src = '../img/tail.png';
+        this.tailimg.src = 'game/img/tail.png';
     
         return this;
     },
@@ -43,7 +40,7 @@ function Snake(x, y, l) {
     this.growTail = function(parts) {
 
         if (this.tail.length > 0) {
-            var next = new Point(this.tail[0].x, this.tail[0].y);
+            let next = new Point(this.tail[0].x, this.tail[0].y);
             next.x += this.dir.x;
             next.y += this.dir.y;
             this.tail.unshift(next);
@@ -58,7 +55,7 @@ function Snake(x, y, l) {
 
     this.move = function(speed) {
 
-        for (var i=this.tail.length-1; i>0; i--) {
+        for (let i=this.tail.length-1; i>0; i--) {
             this.tail[i].x = this.tail[i-1].x;
             this.tail[i].y = this.tail[i-1].y;
         }
@@ -66,10 +63,10 @@ function Snake(x, y, l) {
         this.tail[0].x += this.dir.x;
         this.tail[0].y += this.dir.y;
 
-        if (this.tail[0].x >= MAXCOLS) this.tail[0].x = 0;
-        if (this.tail[0].x < 0) this.tail[0].x = MAXCOLS-1;
-        if (this.tail[0].y >= MAXROWS) this.tail[0].y = 0;
-        if (this.tail[0].y < 0) this.tail[0].y = MAXROWS-1;
+        if (this.tail[0].x >= globals.MAXCOLS) this.tail[0].x = 0;
+        if (this.tail[0].x < 0) this.tail[0].x = globals.MAXCOLS-1;
+        if (this.tail[0].y >= globals.MAXROWS) this.tail[0].y = 0;
+        if (this.tail[0].y < 0) this.tail[0].y = globals.MAXROWS-1;
 
         return this;
     },
@@ -78,22 +75,22 @@ function Snake(x, y, l) {
     this.turn = function(dir) {
 
         switch (dir) {
-            case LEFT :
+            case globals.LEFT :
                 this.dir.x = -1;
                 this.dir.y = 0;
                 break;
 
-            case RIGHT :
+            case globals.RIGHT :
                 this.dir.x = 1;
                 this.dir.y = 0;
                 break;
 
-            case UP :
+            case globals.UP :
                 this.dir.x = 0;
                 this.dir.y = -1;
                 break;
 
-            case DOWN :
+            case globals.DOWN :
                 this.dir.x = 0;
                 this.dir.y = 1;
                 break;
@@ -107,7 +104,7 @@ function Snake(x, y, l) {
 
         if (grid[this.tail[0].y][this.tail[0].x] == item) {
 
-            if (item == 'A') {
+            if (item === 'A') {
                 this.growTail(1);
             }
 
@@ -119,22 +116,22 @@ function Snake(x, y, l) {
 
 
     this.clear = function(ctx, grid) {
-        for (i=0; i<this.tail.length; i++) {
-            ctx.clearRect(this.tail[i].x * CELLSIZE, this.tail[i].y * CELLSIZE, CELLSIZE, CELLSIZE);
+        for (let i=0; i<this.tail.length; i++) {
+            ctx.clearRect(this.tail[i].x * globals.CELLSIZE, this.tail[i].y * globals.CELLSIZE, globals.CELLSIZE, globals.CELLSIZE);
             grid[this.tail[i].y][this.tail[i].x] = '0';
         }
     },
 
 
     this.draw = function(ctx, grid) {
-        ctx.drawImage(this.headimg, this.tail[0].x*CELLSIZE, this.tail[0].y*CELLSIZE, CELLSIZE, CELLSIZE);
+        ctx.drawImage(this.headimg, this.tail[0].x*globals.CELLSIZE, this.tail[0].y*globals.CELLSIZE, globals.CELLSIZE, globals.CELLSIZE);
         grid[this.tail[0].y][this.tail[0].x] = 'H';
 
-        for (i=1; i<this.tail.length; i++) {
+        for (let i=1; i<this.tail.length; i++) {
             grid[this.tail[i].y][this.tail[i].x] = 'S';
-            var x = this.tail[i].x * CELLSIZE;
-            var y = this.tail[i].y * CELLSIZE;
-            ctx.drawImage(this.tailimg, x, y, CELLSIZE, CELLSIZE);
+            let x = this.tail[i].x * globals.CELLSIZE;
+            let y = this.tail[i].y * globals.CELLSIZE;
+            ctx.drawImage(this.tailimg, x, y, globals.CELLSIZE, globals.CELLSIZE);
         }
     }
 }

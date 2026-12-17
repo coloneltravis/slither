@@ -1,0 +1,39 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#172554">
+    <meta name="description" content="Slither snake game">
+
+    <title>Slither</title>
+
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="app-header">
+    <h1>Slither</h1>
+    <button id="resetBtn">Reset</button>
+</header>
+
+<main class="app-container">
+    <section class="canvas-container">
+        <canvas id="gameCanvas">
+            Your browser does not support Canvas.
+        </canvas>
+    </section>
+
+    <section class="app-info">
+        <p id="status">Ready</p>
+        <p>Click or tap the canvas to interact.</p>
+    </section>
+</main>
+
+<script src="game/js/slither.bundle.min.js"></script>
+</body>
+</html>

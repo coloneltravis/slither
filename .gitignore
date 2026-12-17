@@ -3,3 +3,4 @@ dist/
 node_modules
 web.config
 Thumbs.db
+*.min.js
