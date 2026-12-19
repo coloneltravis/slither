@@ -32,12 +32,13 @@ export const Slither = {
 		let statusEl = document.getElementById("status");
 		let resetBtn = document.getElementById("resetBtn");
 
-		window.addEventListener('keydown', function(e) {that.keyPressed(e); })
-
 		resetBtn.addEventListener('click', function(e) {that.resetClicked(e); });
 
 		this.gamePanel = document.getElementById("gameCanvas");
 		this.ctx = this.gamePanel.getContext('2d');
+
+		this.gamePanel.tabIndex = 1;
+		this.gamePanel.addEventListener('keydown', function(e) {that.keyPressed(e); });
 
 		let width = 0;
 		let height = 0;
@@ -142,22 +143,19 @@ export const Slither = {
     keyPressed: function(event) {
 		event.preventDefault();
 
-		if (event.target === document.getElementById('canvas-container')) {
+		switch (event.keyCode) {
+			case 37 : this.snake = this.snake.turn(globals.LEFT);
+			break;
 
-			switch (event.keyCode) {
-				case 37 : this.snake = this.snake.turn(globals.LEFT);
-				break;
+			case 39 : this.snake = this.snake.turn(globals.RIGHT);
+			break;
 
-				case 39 : this.snake = this.snake.turn(globals.RIGHT);
-				break;
+			case 38 : this.snake = this.snake.turn(globals.UP);
+			break;
 
-				case 38 : this.snake = this.snake.turn(globals.UP);
-				break;
-
-				case 40 : this.snake = this.snake.turn(globals.DOWN);
-				break;				
-				default: break;
-			}
+			case 40 : this.snake = this.snake.turn(globals.DOWN);
+			break;
+			default: break;
 		}
     },
 
