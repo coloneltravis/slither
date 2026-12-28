@@ -2,6 +2,13 @@
 import * as globals from './globals'
 import {Point} from './point.js';
 
+const fruitImages = {
+    A: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path fill="#4f8d3a" d="M16 10c-1-4 1-7 5-8-1 4-2 7-5 8Z"/><path fill="#c83b3b" stroke="#8f2424" stroke-width="1.5" d="M16 11c-4-4-12-1-12 8 0 7 5 12 12 12s12-5 12-12c0-9-8-12-12-8Z"/><path fill="none" stroke="#f38a7d" stroke-linecap="round" stroke-width="2" d="M9 17c-1 3 0 6 2 8"/></svg>`,
+    O: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path fill="#4f8d3a" d="M16 9c-1-4 1-7 5-8-1 4-2 7-5 8Z"/><path fill="#f28c28" stroke="#cf641b" stroke-width="1.5" d="M16 8c-7 0-12 5-12 12s5 11 12 11 12-4 12-11S23 8 16 8Z"/><path fill="none" stroke="#ffd27a" stroke-linecap="round" stroke-width="2" d="M10 14c-2 3-2 6 0 9"/></svg>`,
+    P: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path fill="#6b9b3b" d="M16 10c-1-4 1-7 5-8-1 4-2 7-5 8Z"/><path fill="#9cc94b" stroke="#638c31" stroke-width="1.5" d="M15 8c-1 4-2 6-5 9-5 6-2 14 6 14s11-8 6-14c-3-3-4-5-5-9Z"/><circle cx="11" cy="21" r="1" fill="#d5e78a"/><circle cx="21" cy="24" r="1" fill="#d5e78a"/></svg>`,
+    B: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path fill="#66502d" d="m7 4 3-2 3 3-2 3Z"/><path fill="#f4d447" stroke="#c6a92d" stroke-width="1.5" d="M10 7c5 1 11-1 16-4 1 10-4 21-14 25-3 1-6-1-7-4l-1-2c5 0 9-3 11-7-3 1-6 2-9 1-2-1-3-3-3-5 3 0 5-1 7-4Z"/><path fill="none" stroke="#fff19a" stroke-linecap="round" stroke-width="1.5" d="M8 19c4-1 8-4 10-8"/></svg>`
+};
+
 
 export function Fruit(x, y, t) {
 
@@ -12,8 +19,10 @@ export function Fruit(x, y, t) {
 
     this.init = function() {
         this.fruitimg = new Image();
-        //this.fruitimg.src = 'game/img/apple.png';
-        this.fruitimg.src = "data:image/png;base64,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";
+
+        if (fruitImages[this.type]) {
+            this.fruitimg.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(fruitImages[this.type]);
+        }
 
         return this;
     },

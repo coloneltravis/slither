@@ -1,13 +1,13 @@
 
 "use strict";
 
-const CACHE_NAME = "slither-app-v1";
+const CACHE_NAME = "slither-app-v2";
 
 const APP_FILES = [
     "./",
     "./index.html",
     "./styles.css",
-    "./app.js",
+    "./slither.bundle.min.js",
     "./manifest.json"
 ];
 

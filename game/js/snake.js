@@ -106,7 +106,7 @@ export function Snake(x, y, l) {
 
         if (grid[this.tail[0].y][this.tail[0].x] == item) {
 
-            if (item === 'A') {
+            if (['A', 'O', 'P', 'B'].includes(item)) {
                 this.growTail(1);
             }
 

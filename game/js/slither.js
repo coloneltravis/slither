@@ -2,6 +2,8 @@ import {Snake} from './snake'
 import {Fruit} from './fruit'
 import * as globals from './globals'
 
+const fruitTypes = ['A', 'O', 'P', 'B'];
+
 export const Slither = {
 
 	gameLoop: 1,
@@ -39,6 +41,12 @@ export const Slither = {
 
 		this.gamePanel.tabIndex = 1;
 		this.gamePanel.addEventListener('keydown', function(e) {that.keyPressed(e); });
+
+		document.querySelectorAll('.direction-button').forEach(function(button) {
+			button.addEventListener('click', function() {
+				that.turnSnake(Number(button.dataset.direction));
+			});
+		});
 
 		let width = 0;
 		let height = 0;
@@ -89,7 +97,7 @@ export const Slither = {
 
 				this.snake = this.snake.move(1);
 				
-				if (this.snake.check(this.gameGrid, 'A')) {
+				if (this.snake.check(this.gameGrid, this.fruit ? this.fruit.type : 'A')) {
 					if (this.fruit) {
 						this.foodCount++;
 						this.fruit.clear(this.ctx, this.gameGrid);
@@ -113,7 +121,8 @@ export const Slither = {
 					let x = Math.floor(Math.random() * globals.MAXCOLS);
 					let y = Math.floor(Math.random() * globals.MAXROWS);
 					if (this.gameGrid[y][x] === '0') {
-						this.fruit = new Fruit(x, y, 'A').init();
+						let type = fruitTypes[Math.floor(Math.random() * fruitTypes.length)];
+						this.fruit = new Fruit(x, y, type).init();
 					}
 				}
 				else this.fruit.draw(this.ctx, this.gameGrid, globals.CELLSIZE, globals.CELLSIZE);
@@ -141,23 +150,26 @@ export const Slither = {
 	},
 
     keyPressed: function(event) {
-		event.preventDefault();
+		const directions = {
+			ArrowLeft: globals.LEFT,
+			ArrowRight: globals.RIGHT,
+			ArrowUp: globals.UP,
+			ArrowDown: globals.DOWN
+		};
+		const direction = directions[event.key];
 
-		switch (event.keyCode) {
-			case 37 : this.snake = this.snake.turn(globals.LEFT);
-			break;
-
-			case 39 : this.snake = this.snake.turn(globals.RIGHT);
-			break;
-
-			case 38 : this.snake = this.snake.turn(globals.UP);
-			break;
-
-			case 40 : this.snake = this.snake.turn(globals.DOWN);
-			break;
-			default: break;
+		if (direction !== undefined) {
+			event.preventDefault();
+			this.turnSnake(direction);
 		}
     },
+
+
+	turnSnake: function(direction) {
+		if (this.snake) {
+			this.snake = this.snake.turn(direction);
+		}
+	},
 
 
 	resetClicked: function() {
