@@ -22,6 +22,7 @@ export const Slither = {
 	timeUnit: 0,
 	snake: null,
 	fruit: null,
+	resizeObserver: null,
 
 	constructor: function() {
 		this.initGame();
@@ -65,16 +66,10 @@ export const Slither = {
 
 	setupGrid: function() {
 
-		let layoutWidth = (globals.MAXCOLS*globals.CELLSIZE);
-		let layoutHeight = (globals.MAXROWS*globals.CELLSIZE);
-
-		if (this.gamePanel) {
-			this.gamePanel.width = layoutWidth;
-			this.gamePanel.height = layoutHeight;
-			console.log(this.gamePanel);
-		}
-
-		window.addEventListener("resize", this.resizeCanvas);
+		this.resizeObserver = new ResizeObserver(() => this.resizeCanvas());
+		this.resizeObserver.observe(this.gamePanel.parentElement);
+		window.addEventListener("resize", () => this.resizeCanvas());
+		this.resizeCanvas();
 	},
 
 
@@ -133,19 +128,36 @@ export const Slither = {
 
 	resizeCanvas: function() {
 
-		if (this.gamePanel) {
-			const rect = this.gamePanel.getBoundingClientRect();
+		if (!this.gamePanel || !this.gamePanel.parentElement) return;
 
-			// Account for high-density displays
-			const dpr = window.devicePixelRatio || 1;
+		const logicalWidth = globals.MAXCOLS * globals.CELLSIZE;
+		const logicalHeight = globals.MAXROWS * globals.CELLSIZE;
+		const availableWidth = this.gamePanel.parentElement.clientWidth;
+		const maxHeight = Math.min(window.innerHeight * 0.65, 700);
 
-			const width = rect.width;
-			const height = rect.height;
+		if (availableWidth <= 0 || maxHeight <= 0) return;
 
-			this.gamePanel.width = width * dpr;
-			this.gamePanel.height = height * dpr;
+		const scale = Math.min(availableWidth / logicalWidth, maxHeight / logicalHeight);
+		const cssWidth = logicalWidth * scale;
+		const cssHeight = logicalHeight * scale;
+		const dpr = window.devicePixelRatio || 1;
+		const backingWidth = Math.round(cssWidth * dpr);
+		const backingHeight = Math.round(cssHeight * dpr);
+		const resized = this.gamePanel.width !== backingWidth || this.gamePanel.height !== backingHeight;
 
-			this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+		this.gamePanel.style.width = `${cssWidth}px`;
+		this.gamePanel.style.height = `${cssHeight}px`;
+
+		if (resized) {
+			this.gamePanel.width = backingWidth;
+			this.gamePanel.height = backingHeight;
+		}
+
+		this.ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+
+		if (resized) {
+			if (this.snake) this.snake.draw(this.ctx, this.gameGrid);
+			if (this.fruit) this.fruit.draw(this.ctx, this.gameGrid);
 		}
 	},
 
@@ -181,8 +193,8 @@ export const Slither = {
 			this.gameLoop = 0;
 			this.gameOver = 0;
 
-			let x = (globals.MAXCOLS/2);
-			let y = (globals.MAXROWS/2);
+			let x = Math.floor(globals.MAXCOLS / 2);
+			let y = Math.floor(globals.MAXROWS / 2);
 
 			if (this.snake == null)
 				this.snake = new Snake(x, y, 5).init();
